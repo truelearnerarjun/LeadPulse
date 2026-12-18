@@ -140,7 +140,9 @@ def generate_identity_key(lead: dict) -> str:
 
 # Columns added by the AEO feature (supabase_migrations/2026-11-28_aeo_prospect.sql).
 # If a table does not have them yet, saves still work: they are dropped and the user is told to migrate.
-AEO_COLUMNS = ("aeo_score", "aeo_grade", "aeo_top_issue", "aeo_issues", "aeo_checked_at", "prospect_score", "prospect_reason")
+# AI answer tracking columns (supabase_migrations/2026-11-29_ai_visibility.sql) are handled the same way.
+AI_COLUMNS = ("ai_query", "ai_checked_at", "ai_named_by", "ai_possible_by", "ai_missed_by", "ai_competitors")
+AEO_COLUMNS = ("aeo_score", "aeo_grade", "aeo_top_issue", "aeo_issues", "aeo_checked_at", "prospect_score", "prospect_reason") + AI_COLUMNS
 
 
 def _int_or_none(value):
@@ -220,6 +222,7 @@ def format_lead_for_supabase(lead: dict, query: str = "") -> dict:
         "aeo_checked_at": str(lead.get("aeo_checked_at") or "").strip() or None,
         "prospect_score": _int_or_none(lead.get("prospect_score")) or 0,
         "prospect_reason": str(lead.get("prospect_reason") or "").strip(),
+        **{c: (str(lead.get(c) or "").strip() or (None if c == "ai_checked_at" else "")) for c in AI_COLUMNS},
     }
 
 
@@ -405,7 +408,7 @@ def upsert_leads(leads: list, query: str = "", table: str | None = None) -> dict
         "env": cfg["env"],
         "is_local": cfg["is_local"],
         "message": f"Successfully synced {total_saved or len(formatted_leads)} leads to Supabase table '{cfg['table']}' ({cfg['env']} environment)"
-        + (" (AEO and prospect scores were NOT saved: run supabase_migrations/2026-11-28_aeo_prospect.sql in the Supabase SQL Editor)" if needs_aeo_migration else ""),
+        + (" (AEO/AI answer fields were NOT saved: run the SQL files in supabase_migrations/ in the Supabase SQL Editor)" if needs_aeo_migration else ""),
         "needs_aeo_migration": needs_aeo_migration,
     }
 
@@ -430,12 +433,18 @@ def _preserve_workspace_fields(rows: list, cfg: dict) -> None:
         batch = keys[i:i + 50]
         in_list = ",".join('"' + k.replace("\\", "\\\\").replace('"', '\\"') + '"' for k in batch)
         try:
-            resp = requests.get(
-                f"{cfg['url']}/rest/v1/{cfg['table']}",
-                params={"select": "identity_key,lead_status,notes,tags,owner", "identity_key": f"in.({in_list})"},
-                headers=headers, timeout=10,
-            )
-            if resp.status_code == 200:
+            resp = None
+            # With the AI columns first; tables without them (migration not run) fall back to the base fields.
+            for select in ("identity_key,lead_status,notes,tags,owner," + ",".join(AI_COLUMNS),
+                           "identity_key,lead_status,notes,tags,owner"):
+                resp = requests.get(
+                    f"{cfg['url']}/rest/v1/{cfg['table']}",
+                    params={"select": select, "identity_key": f"in.({in_list})"},
+                    headers=headers, timeout=10,
+                )
+                if resp.status_code == 200:
+                    break
+            if resp is not None and resp.status_code == 200:
                 for rec in resp.json():
                     existing[rec.get("identity_key")] = rec
         except (requests.exceptions.RequestException, ValueError):
@@ -451,6 +460,11 @@ def _preserve_workspace_fields(rows: list, cfg: dict) -> None:
         for field in ("notes", "tags", "owner"):
             if not (row.get(field) or "").strip() and (saved.get(field) or "").strip():
                 row[field] = saved[field]
+        # AI answer fields are one snapshot: keep the saved one only when this row has no AI check at all,
+        # otherwise the new snapshot wins as a whole (an empty "missed by" is a real result).
+        if not (row.get("ai_checked_at") or "").strip() and (saved.get("ai_checked_at") or "").strip():
+            for field in AI_COLUMNS:
+                row[field] = saved.get(field) if saved.get(field) is not None else row.get(field)
 
 
 def update_lead_workspace(identity_key: str, updates: dict, table: str | None = None) -> dict:

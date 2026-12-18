@@ -49,8 +49,9 @@
         <h2 id="auth-title" class="auth-title">Workspace locked</h2>
         <p class="auth-sub">Enter the app password to access your leads database.</p>
         <input type="text" name="username" value="workspace" autocomplete="username" hidden />
+        <label for="auth-password-input" class="sr-only">Workspace password</label>
         <input id="auth-password-input" class="auth-input" type="password" name="password"
-               placeholder="Password" autocomplete="current-password" required />
+               placeholder="Enter workspace password" autocomplete="current-password" required />
         <p id="auth-error" class="auth-error" aria-live="polite"></p>
         <button id="auth-submit-btn" class="auth-btn" type="submit">Unlock</button>
       </form>`;

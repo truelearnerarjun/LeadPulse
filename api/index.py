@@ -927,6 +927,36 @@ def aeo_report_for_lead():
                     "fields": fields, "audited": bool(result.get("ok"))})
 
 
+AI_CHECK_MAX_LEADS = 150  # leads matched against one answer (matching is local and cheap)
+
+
+@app.route("/api/ai-visibility/engines", methods=["GET"])
+def ai_visibility_engines():
+    """Which AI engines have keys set (never returns the keys)."""
+    from ai_visibility import engines_status
+    return jsonify({"success": True, "engines": engines_status()})
+
+
+@app.route("/api/ai-visibility/check", methods=["POST"])
+def ai_visibility_check():
+    """Ask ONE engine the customer question for a search phrase and match the given leads against its answer.
+    The browser calls this once per engine in parallel, so each call gets its own time budget."""
+    from ai_visibility import check_engine
+    data = request.get_json(silent=True) or {}
+    engine = str(data.get("engine") or "").strip().lower()
+    phrase = str(data.get("phrase") or "").strip()[:200]
+    question = str(data.get("question") or "").strip()[:400]
+    leads = [
+        {"identity_key": str(l.get("identity_key") or "")[:300], "business_name": str(l.get("business_name") or "")[:200],
+         "website": str(l.get("website") or "")[:500]}
+        for l in (data.get("leads") or []) if isinstance(l, dict)
+    ][:AI_CHECK_MAX_LEADS]
+    if not phrase and not question:
+        return jsonify({"success": False, "error": "Give a search phrase, e.g. 'dentists in vashi'."}), 400
+    result = check_engine(engine, phrase, leads, question)
+    return jsonify({"success": True, **result})
+
+
 @app.route("/api/leads/add", methods=["POST"])
 def add_lead():
     """Add a custom/manual lead, format it, compute score, and sync with Supabase if configured."""

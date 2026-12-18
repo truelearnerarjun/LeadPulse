@@ -69,6 +69,12 @@ ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS aeo_issues TEXT DEFAULT '';
 ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS aeo_checked_at TIMESTAMPTZ;
 ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS prospect_score INTEGER DEFAULT 0;
 ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS prospect_reason TEXT DEFAULT '';
+ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS ai_query TEXT DEFAULT '';
+ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS ai_checked_at TIMESTAMPTZ;
+ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS ai_named_by TEXT DEFAULT '';
+ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS ai_possible_by TEXT DEFAULT '';
+ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS ai_missed_by TEXT DEFAULT '';
+ALTER TABLE public.leads ADD COLUMN IF NOT EXISTS ai_competitors TEXT DEFAULT '';
 
 -- 2. Performance Indexes for Search, Filtering, Pipeline & Scoring
 CREATE INDEX IF NOT EXISTS idx_leads_identity_key ON public.leads(identity_key);
@@ -174,6 +180,12 @@ ALTER TABLE public.leads_local ADD COLUMN IF NOT EXISTS aeo_issues TEXT DEFAULT 
 ALTER TABLE public.leads_local ADD COLUMN IF NOT EXISTS aeo_checked_at TIMESTAMPTZ;
 ALTER TABLE public.leads_local ADD COLUMN IF NOT EXISTS prospect_score INTEGER DEFAULT 0;
 ALTER TABLE public.leads_local ADD COLUMN IF NOT EXISTS prospect_reason TEXT DEFAULT '';
+ALTER TABLE public.leads_local ADD COLUMN IF NOT EXISTS ai_query TEXT DEFAULT '';
+ALTER TABLE public.leads_local ADD COLUMN IF NOT EXISTS ai_checked_at TIMESTAMPTZ;
+ALTER TABLE public.leads_local ADD COLUMN IF NOT EXISTS ai_named_by TEXT DEFAULT '';
+ALTER TABLE public.leads_local ADD COLUMN IF NOT EXISTS ai_possible_by TEXT DEFAULT '';
+ALTER TABLE public.leads_local ADD COLUMN IF NOT EXISTS ai_missed_by TEXT DEFAULT '';
+ALTER TABLE public.leads_local ADD COLUMN IF NOT EXISTS ai_competitors TEXT DEFAULT '';
 
 -- Performance Indexes for leads_local
 CREATE INDEX IF NOT EXISTS idx_leads_local_identity_key ON public.leads_local(identity_key);

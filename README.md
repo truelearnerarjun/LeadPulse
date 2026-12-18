@@ -83,3 +83,25 @@ SUPABASE_AUTO_SYNC=true
 - **Auto-Sync Checkbox**: Check **Auto-save to Supabase** before searching to automatically sync every result.
 - **Load Saved Leads**: Click **📂 Saved in Supabase** to load your database leads directly into the interface with full filtering and sorting.
 - **Conflict-free Deduplication**: Uses Postgres `identity_key` upserts (`domain:xxx`, `phone:xxx`, or `name-address:xxx`) so repeated scrapes update records without duplicates.
+
+## AI answer tracking
+
+Asks ChatGPT, Claude, Gemini and Perplexity the question a customer would ask ("What are the best dentists in vashi?"),
+each through its official API with web search on, and records which of your leads each AI names.
+
+- Click **🤖 Check AI answers** under a business name, or **AI answers** in the toolbar for the whole search.
+- One request per AI per search phrase; every lead from that search is matched against the same answers.
+- Each result is **Named**, **Maybe named** (read the answer before quoting it) or **Not named**, with the answer text and sources.
+- The email draft uses the result: a clear miss names the businesses that were recommended instead.
+- Answers change from run to run and can differ from the consumer apps: they are dated snapshots.
+
+Keys (set in `.env` and in Vercel → Settings → Environment Variables). Any AI without a key shows "Not set up":
+
+| Variable | AI | Default model (override) |
+|---|---|---|
+| `OPENAI_API_KEY` | ChatGPT | `gpt-6.2-sol` (`AI_OPENAI_MODEL`) |
+| `ANTHROPIC_API_KEY` | Claude (also extracts business names from every answer) | `claude-opus-5-5` (`AI_CLAUDE_MODEL`) |
+| `GEMINI_API_KEY` | Gemini (a key from Google AI Studio, not the Places key) | `gemini-4-hydrogen` (`AI_GEMINI_MODEL`) |
+| `PERPLEXITY_API_KEY` | Perplexity | `sonar` (`AI_PERPLEXITY_MODEL`) |
+
+Run `supabase_migrations/2026-11-29_ai_visibility.sql` once so the results can be saved.
