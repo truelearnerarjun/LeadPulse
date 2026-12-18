@@ -1,5 +1,5 @@
 -- ==============================================================================
--- WebsiteDetailsScraper - Supabase PostgreSQL Schema
+-- LeadPulse - Supabase PostgreSQL Schema
 -- ==============================================================================
 -- Run this in your Supabase Dashboard:
 -- 1. Go to your Supabase project (https://supabase.com/dashboard)

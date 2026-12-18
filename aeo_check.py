@@ -25,7 +25,7 @@ from urllib.robotparser import RobotFileParser
 import requests
 from bs4 import BeautifulSoup
 
-USER_AGENT = "Mozilla/5.0 (compatible; WebsiteDetailsScraper-AEO/1.0; AI readiness check)"
+USER_AGENT = "Mozilla/5.0 (compatible; LeadPulse-AEO/1.0; AI readiness check)"
 TIMEOUT = 8
 MAX_WORKERS = 6
 import os

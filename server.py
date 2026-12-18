@@ -1,5 +1,5 @@
 """
-Local development server for WebsiteDetailsScraper.
+Local development server for LeadPulse.
 Serves the frontend (public/) AND the API (/api/scrape) from one Flask app.
 
 Run:   python server.py

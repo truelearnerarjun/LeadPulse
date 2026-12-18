@@ -1,6 +1,20 @@
-# WebsiteDetailsScraper
+# LeadPulse
 
-A high-performance local business lead scraper & website intelligence extractor. It discovers top local businesses via the official Google Places API (New), extracts contact info, reviews, addresses, and crawls their websites in parallel to discover direct doctor/owner names, emails, and contact pages.
+![LeadPulse: Find. Audit. Reach.](docs/images/thumbnail.webp)
+
+**Find. Audit. Reach.** LeadPulse is an AEO lead CRM. It finds top local businesses with the official Google Places API (New), crawls their websites for contacts, audits how visible each business is to AI search, checks which ones ChatGPT, Claude, Gemini and Perplexity name, and drafts a short outreach email from what it found. Leads are tracked as a table, a Kanban board or cards.
+
+Portfolio case study and demo film: https://portfolio-website.arjuntandon82849.workers.dev/work/leadpulse
+
+*Screenshots use made-up demo businesses.*
+
+| Lead table | Lead drawer |
+|---|---|
+| ![Lead table](docs/images/table.webp) | ![Lead drawer with AEO gap](docs/images/audit.webp) |
+| **AI visibility check** | **Outreach draft** |
+| ![AI visibility check](docs/images/ai-answers.webp) | ![Email draft](docs/images/email.webp) |
+
+![Kanban pipeline](docs/images/board.webp)
 
 ---
 
@@ -18,8 +32,8 @@ A high-performance local business lead scraper & website intelligence extractor.
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/truelearnerarjun/WebsiteDetailsScraper.git
-cd WebsiteDetailsScraper
+git clone https://github.com/truelearnerarjun/LeadPulse.git
+cd LeadPulse
 ```
 
 ### 2. Install dependencies
@@ -61,7 +75,7 @@ Output results will be saved in a sorted `.csv` file named after your keyword.
 
 ## Supabase Database Integration
 
-WebsiteDetailsScraper includes built-in Supabase integration to persist, deduplicate, and query your scraped leads in PostgreSQL.
+LeadPulse includes built-in Supabase integration to persist, deduplicate, and query your scraped leads in PostgreSQL.
 
 ### 1. Set Up Supabase Table
 1. Open your project in the [Supabase Dashboard](https://supabase.com/dashboard).

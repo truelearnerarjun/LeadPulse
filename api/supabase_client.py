@@ -1,5 +1,5 @@
 """
-Supabase client module for WebsiteDetailsScraper.
+Supabase client module for LeadPulse.
 Communicates directly with the Supabase PostgREST API using standard HTTP requests.
 No heavy third-party SDK required — 100% compatible with both local Flask and Vercel serverless.
 """
